@@ -63,6 +63,12 @@ autodoc_mock_imports = [
 autodoc_member_order = 'bysource'
 autodoc_typehints = 'description'
 
+# AIP (doi.org/10.1063/*) returns 403 to automated link checks even though
+# the DOI links are valid, which made the weekly linkcheck job fail.
+linkcheck_ignore = [
+    r'https://doi\.org/10\.1063/.*',
+]
+
 
 
 # -- Options for HTML output -------------------------------------------------
