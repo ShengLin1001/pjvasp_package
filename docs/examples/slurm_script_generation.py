@@ -34,6 +34,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
+from mymetal.slurm import submit as slurm_submit
 from mymetal.slurm.submit import (
     check_wall_time,
     generate_launcher_command,
@@ -164,6 +165,11 @@ def build_orchestrator_dry_run(path_output: Path) -> dict[str, object]:
         lpath_job.append(path_job)
 
     cwd_before = Path.cwd()
+    # No cluster access in this example: the orchestrator checks squeue
+    # before writing scripts (even in dry-run), so stub the queue query
+    # to report an empty queue instead of requiring Slurm on PATH.
+    original_get_queue_jobs = slurm_submit.get_queue_jobs
+    slurm_submit.get_queue_jobs = lambda *args, **kwargs: []
     try:
         pei_slurm_univ_submit(
             path_root=path_root,
@@ -184,6 +190,7 @@ def build_orchestrator_dry_run(path_output: Path) -> dict[str, object]:
             MODULE_BLOCKS=MODULE_BLOCKS,
         )
     finally:
+        slurm_submit.get_queue_jobs = original_get_queue_jobs
         os.chdir(cwd_before)
 
     # Read back one generated child script for display / assertion.
